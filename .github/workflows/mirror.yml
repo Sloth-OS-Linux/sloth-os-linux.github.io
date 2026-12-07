@@ -1,0 +1,45 @@
+name: Download mirror (codecrafters.dk)
+
+# The download button goes to the codecrafters.dk mirror once it has the current ISO and its SHA-256 matches, and
+# back to SourceForge if the mirror stops answering (.github/scripts/mirror.py)
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - "docs/download.html"     # a new release: check right away
+  workflow_dispatch:
+
+permissions:
+  contents: write                # the changed download.html and mirror.json
+  actions: write                 # start the website's deploy (a push by this workflow does not start it)
+
+concurrency:
+  group: download-mirror
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Is the current ISO on the mirror, and the same file?
+        id: mirror
+        run: python3 .github/scripts/mirror.py
+      - name: Keep what was checked, and publish the button
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOST: ${{ steps.mirror.outputs.host }}
+          CHANGED: ${{ steps.mirror.outputs.changed }}
+        run: |
+          git add docs/
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Download mirror check: the button goes to $HOST"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          if [ "$CHANGED" = true ]; then gh workflow run pages.yml --ref main; fi
