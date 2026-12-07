@@ -1,0 +1,9 @@
+{
+ "file": "sloth-os-2.2-x86_64.iso",
+ "sha256": "616befe5cada56fde50cc324c087682b1cda52755e4112a7acef359ba6ccf703",
+ "etag": "\"13fbe7800-661f6160d27d7\"",
+ "bytes": 5364414464,
+ "ok": true,
+ "got": "616befe5cada56fde50cc324c087682b1cda52755e4112a7acef359ba6ccf703",
+ "checked": "2026-12-07"
+}
