@@ -22,12 +22,14 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
       - name: Is the current ISO on the mirror, and the same file?
         id: mirror
+        env:
+          MIRROR_WAIT: "10800"   # up to 3 hours: GitHub runs the schedule much less often than asked
         run: python3 .github/scripts/mirror.py
       - name: Keep what was checked, and publish the button
         env:

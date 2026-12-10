@@ -3,9 +3,9 @@
 very same file: its SHA-256 matches the one on the download page. Until then (and whenever the mirror does not answer)
 the button points to SourceForge, as tools/release-finish.py in the OS repository leaves it at a release.
 
-The release goes: the ISO onto SourceForge -> codecrafters.dk sees it, downloads it and hosts it -> this check (every
-15 minutes, .github/workflows/mirror.yml) sees it there, downloads it once to check the SHA-256 -> the button points
-there, with SourceForge next to it.
+The release goes: the ISO onto SourceForge -> codecrafters.dk sees it, downloads it and hosts it -> this check
+(.github/workflows/mirror.yml: scheduled every 15 minutes, and a run keeps trying for up to 3 hours) sees it there,
+downloads it once to check the SHA-256 -> the button points there, with SourceForge next to it.
 
 docs/mirror.json keeps what was checked (file, ETag, size), so the 5 GB download happens once per file, not every
 run. A file that did not match is kept there too, and checked again only when it changes. Prints changed=true to
@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -33,6 +34,7 @@ BUTTON = re.compile(r'<a class="button button-primary" href="[^"]+">Download Slo
                     r'(<a href="[^"]+">Torrent</a> · <a href="[^"]+">SHA-256 checksum</a>)'
                     r'(?:<span class="mirror-alt">.*?</span>)?')
 FRESH = datetime.timedelta(minutes=10)   # a file changed this recently may still be being copied onto the mirror
+RETRY = 300                              # seconds between tries while MIRROR_WAIT lasts
 
 
 def head(url):
@@ -97,7 +99,16 @@ def main():
     if not m or not sha:
         sys.exit("ERROR: download.html: the download button or the checksum has changed")
     version, size, rest = m.groups()
-    mirror, why = check(f"sloth-os-{version}-x86_64.iso", sha.group(1))
+    # GitHub starts the "every 15 minutes" schedule only every 10-14 hours (seen 2026-12-07..10), so one run waits
+    # here, trying again every few minutes: for a new release until the mirror has it, and for a mirror that did not
+    # answer once (a timeout on 2026-12-09 sent the button to SourceForge for 13 hours) before giving up on it
+    deadline = time.monotonic() + float(os.environ.get("MIRROR_WAIT", "0"))
+    while True:
+        mirror, why = check(f"sloth-os-{version}-x86_64.iso", sha.group(1))
+        if mirror or time.monotonic() + RETRY > deadline:
+            break
+        print(f"Not yet ({why}): trying again in {RETRY // 60} minutes", flush=True)
+        time.sleep(RETRY)
     print(f"Sloth OS {version}: {'codecrafters.dk' if mirror else 'SourceForge'} ({why})")
     new = page[:m.start()] + button(version, size, rest, mirror) + page[m.end():]
     if new != page:
