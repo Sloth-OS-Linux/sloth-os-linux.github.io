@@ -2,7 +2,7 @@ Sloth OS - press kit
 ====================
 
 Name:          Sloth OS (two words, capital S and OS)
-Current:       2.0, released November 18, 2026
+Current:       2.4, December 2026
 What it is:    A free Linux desktop for everyday use and gaming, made for people coming from Windows.
                No terminal required.
 Base:          Universal Blue's Fedora Kinoite image (Fedora Atomic 44) with KDE Plasma
@@ -38,7 +38,8 @@ image in the background, and the previous version is always one click away.
 Nothing is preinstalled: a welcome wizard lets you pick your apps and one of seven taskbar layouts: Windows 11,
 Windows 10, Windows 7, Mac, Ubuntu, ChromeOS or floating. Sloth Center gathers every setting in one window, the way Windows' Settings does:
 updates, displays, sound, Bluetooth, Wi-Fi, backups, network folders and "Reset this PC". For gamers, Steam,
-Proton and the graphics drivers are set up by themselves, and "Will it run?" tells how well a game runs before
+Proton and the graphics drivers are set up by themselves, game clips save the best moments, and
+"Will it run?" tells how well a game runs before
 you buy it. Windows programs install with a double-click. Updates download only what changed, and every text is
 available in 50 languages.
 
