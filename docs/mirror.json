@@ -1,9 +1,9 @@
 {
- "file": "sloth-os-2.3-x86_64.iso",
- "sha256": "d860e4dd41e257d83520c4932c73274dedac71444c64a1a99c3c5d1f9a0a63fa",
- "etag": "\"13fc86800-662acc10a2920\"",
- "bytes": 5365065728,
+ "file": "sloth-os-2.4-x86_64.iso",
+ "sha256": "b4f284c6b08892955d3194a9403539ba100119cc0817c15bda21ea5a9d05b9c2",
+ "etag": "\"13ffd6800-663387bfd1083\"",
+ "bytes": 5368539136,
  "ok": true,
- "got": "d860e4dd41e257d83520c4932c73274dedac71444c64a1a99c3c5d1f9a0a63fa",
- "checked": "2026-12-15"
+ "got": "b4f284c6b08892955d3194a9403539ba100119cc0817c15bda21ea5a9d05b9c2",
+ "checked": "2026-12-22"
 }
